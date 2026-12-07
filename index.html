@@ -155,6 +155,23 @@ p { max-width: var(--measure); }
   letter-spacing: -0.015em; margin: 0.25rem 0 1.25rem; overflow-wrap: anywhere;
 }
 .contact p { color: var(--muted); }
+.form { display: grid; gap: 1.1rem; max-width: 32rem; margin-top: 1.75rem; }
+.field label { display: block; font-weight: 600; font-size: 1rem; margin-bottom: 0.35rem; }
+.field label small { font-weight: 400; color: var(--muted); }
+.field input, .field textarea {
+  width: 100%; font: inherit; font-size: 1rem; color: var(--ink);
+  background: var(--white); border: 1px solid #B9C2D0; border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+}
+.field textarea { min-height: 7rem; resize: vertical; }
+.field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+button.button { border: 0; font: inherit; font-weight: 600; cursor: pointer; justify-self: start; }
+button.button[disabled] { opacity: 0.6; cursor: wait; }
+.form-status { margin: 0; font-weight: 600; color: var(--ink); min-height: 1.6em; }
+.form-status.err { color: #B3261E; }
+.privacy { font-size: 0.9375rem; line-height: 1.55; max-width: 32rem; margin: 1.25rem 0 0; }
+.alt { margin: 1.5rem 0 0; }
 
 footer { border-top: 1px solid var(--line); padding-block: 1.75rem 2.5rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.6; }
 footer p { margin: 0 0 0.35rem; max-width: none; }
@@ -292,17 +309,99 @@ footer p { margin: 0 0 0.35rem; max-width: none; }
 
     <section class="contact" id="kontakt">
       <h2>Chcete kontrolu zdarma?</h2>
-      <p>Napište mi adresu webu vaší firmy. Obvykle do dvou pracovních dnů vám pošlu přehled, co na něm chybí.</p>
-      <a class="mail" href="mailto:info@krejcijakub.cz?subject=Kontrola%20webu%20zdarma">info@krejcijakub.cz</a>
+      <p>Pošlete mi adresu webu vaší firmy. Obvykle do dvou pracovních dnů vám na e-mail pošlu přehled, co na něm chybí.</p>
+      <form class="form" id="form" novalidate>
+        <div class="field">
+          <label for="f-web">Adresa webu</label>
+          <input id="f-web" name="web" type="text" inputmode="url" autocomplete="url" placeholder="www.vasefirma.cz" required maxlength="300">
+        </div>
+        <div class="field">
+          <label for="f-email">Váš e-mail</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200">
+        </div>
+        <div class="field">
+          <label for="f-msg">Zpráva <small>(nepovinné)</small></label>
+          <textarea id="f-msg" name="zprava" maxlength="5000"></textarea>
+        </div>
+        <div class="trap" aria-hidden="true">
+          <label for="f-fax">Fax</label>
+          <input id="f-fax" name="fax" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="button" type="submit">Chci kontrolu zdarma</button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="privacy">Údaje z formuláře použiji jen k odpovědi a k přípravě nabídky, o kterou žádáte (čl. 6 odst. 1 písm. b) GDPR). Zpráva přijde do mé schránky v Google Workspace. Když spolupráce nevznikne, smažu ji nejpozději do 12 měsíců. Máte právo na přístup, opravu, výmaz a námitku a můžete podat stížnost u Úřadu pro ochranu osobních údajů. Správcem jsem já, údaje najdete níže.</p>
+      <p class="alt">Raději e-mailem? Napište na <span class="js-mail" data-u="info" data-d="krejcijakub.cz">info zavináč krejcijakub.cz</span>.</p>
     </section>
   </main>
 
   <footer>
-    <p>Mgr. et Bc. Jakub Krejčí, IČO 03854183, sídlo Krajní 268/3, Prosetice, 415 01 Teplice</p>
+    <p>Mgr. et Bc. Jakub Krejčí, IČO 03854183, sídlo Krajní 268/3, Prosetice, 415 01 Teplice, e-mail <span class="js-mail" data-u="info" data-d="krejcijakub.cz">info zavináč krejcijakub.cz</span></p>
     <p>Poskytované služby nejsou právními službami podle zákona o advokacii.</p>
     <p>Tento web nepoužívá cookies ani analytické nástroje.</p>
   </footer>
 </div>
 
+<script>
+(function () {
+  var ENDPOINT = '';
+  var started = Date.now();
+
+  document.querySelectorAll('.js-mail').forEach(function (el) {
+    var addr = el.getAttribute('data-u') + '@' + el.getAttribute('data-d');
+    var a = document.createElement('a');
+    a.href = 'mailto:' + addr;
+    a.textContent = addr;
+    el.replaceWith(a);
+  });
+
+  var form = document.getElementById('form');
+  var status = document.getElementById('form-status');
+  var button = form.querySelector('button');
+
+  function say(text, isError) {
+    status.textContent = text;
+    status.className = 'form-status' + (isError ? ' err' : '');
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var web = form.web.value.trim();
+    var email = form.email.value.trim();
+    if (!web) { say('Doplňte prosím adresu webu.', true); form.web.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Zkontrolujte prosím e-mail.', true); form.email.focus(); return; }
+
+    if (!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) {
+      var addr = ['info', 'krejcijakub.cz'].join('@');
+      var body = 'Web: ' + web + '\nE-mail: ' + email + '\n\n' + form.zprava.value.trim();
+      window.location.href = 'mailto:' + addr +
+        '?subject=' + encodeURIComponent('Kontrola webu zdarma: ' + web) +
+        '&body=' + encodeURIComponent(body);
+      say('Otevírám váš e-mailový program se zprávou. Když se nic neotevře, napište mi prosím na ' + addr + '.');
+      return;
+    }
+
+    button.disabled = true;
+    say('Odesílám…');
+    fetch(ENDPOINT, {
+      method: 'POST',
+      body: JSON.stringify({
+        web: web, email: email, zprava: form.zprava.value.trim(),
+        fax: form.fax.value, elapsed: Date.now() - started
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) throw new Error('rejected');
+        form.reset();
+        say('Děkuji, zpráva je odeslaná. Ozvu se vám e-mailem.');
+      })
+      .catch(function () {
+        say('Odeslání se nepovedlo. Napište mi prosím přímo e-mailem, adresu najdete níže.', true);
+      })
+      .then(function () { button.disabled = false; });
+  });
+})();
+</script>
 </body>
 </html>
