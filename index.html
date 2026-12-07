@@ -380,15 +380,6 @@ footer p { margin: 0 0 0.35rem; max-width: none; }
     if (!web) { say('Doplňte prosím adresu webu.', true); form.web.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Zkontrolujte prosím e-mail.', true); form.email.focus(); return; }
 
-    if (!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) {
-      var addr = ['info', 'krejcijakub.cz'].join('@');
-      var body = 'Web: ' + web + '\nE-mail: ' + email + '\n\n' + form.zprava.value.trim();
-      window.location.href = 'mailto:' + addr +
-        '?subject=' + encodeURIComponent('Kontrola webu zdarma: ' + web) +
-        '&body=' + encodeURIComponent(body);
-      say('Otevírám váš e-mailový program se zprávou.');
-      return;
-    }
 
     button.disabled = true;
     say('Odesílám…');
