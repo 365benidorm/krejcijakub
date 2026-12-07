@@ -171,7 +171,13 @@ button.button[disabled] { opacity: 0.6; cursor: wait; }
 .form-status { margin: 0; font-weight: 600; color: var(--ink); min-height: 1.6em; }
 .form-status.err { color: #B3261E; }
 .privacy { font-size: 0.9375rem; line-height: 1.55; max-width: 32rem; margin: 1.25rem 0 0; }
-.alt { margin: 1.5rem 0 0; }
+.gdpr { max-width: 32rem; margin: 0.6rem 0 0; font-size: 0.9375rem; line-height: 1.55; color: var(--muted); }
+.gdpr summary { cursor: pointer; color: var(--blue); font-weight: 600; width: fit-content; }
+.gdpr summary:hover { color: var(--blue-dark); }
+.gdpr ul { margin: 0.75rem 0 0; padding-left: 1.1rem; }
+.gdpr li { margin-bottom: 0.45rem; }
+.gdpr strong { color: var(--ink); font-weight: 600; }
+
 
 footer { border-top: 1px solid var(--line); padding-block: 1.75rem 2.5rem; color: var(--muted); font-size: 0.9375rem; line-height: 1.6; }
 footer p { margin: 0 0 0.35rem; max-width: none; }
@@ -330,13 +336,23 @@ footer p { margin: 0 0 0.35rem; max-width: none; }
         <button class="button" type="submit">Chci kontrolu zdarma</button>
         <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
       </form>
-      <p class="privacy">Údaje z formuláře použiji jen k odpovědi a k přípravě nabídky, o kterou žádáte (čl. 6 odst. 1 písm. b) GDPR). Zpráva přijde do mé schránky v Google Workspace. Když spolupráce nevznikne, smažu ji nejpozději do 12 měsíců. Máte právo na přístup, opravu, výmaz a námitku a můžete podat stížnost u Úřadu pro ochranu osobních údajů. Správcem jsem já, údaje najdete níže.</p>
-      <p class="alt">Raději e-mailem? Napište na <span class="js-mail" data-u="info" data-d="krejcijakub.cz">info zavináč krejcijakub.cz</span>.</p>
+      <p class="privacy">Údaje z formuláře použiji jen k odpovědi a k přípravě nabídky, o kterou žádáte (čl. 6 odst. 1 písm. b) GDPR).</p>
+      <details class="gdpr">
+        <summary>Jak zpracovávám osobní údaje</summary>
+        <ul>
+          <li><strong>Správce:</strong> Mgr. et Bc. Jakub Krejčí, IČO 03854183, Krajní 268/3, Prosetice, 415 01 Teplice.</li>
+          <li><strong>Jaké údaje:</strong> adresa webu, e-mail a text zprávy, které vyplníte.</li>
+          <li><strong>Proč:</strong> abych vám mohl odpovědět a připravit nabídku, o kterou žádáte (čl. 6 odst. 1 písm. b) GDPR). Vyplnění je dobrovolné, bez e-mailu vám ale nemohu odpovědět.</li>
+          <li><strong>Komu je předávám:</strong> zprávu doručuje a ukládá Google (Google Workspace) jako zpracovatel. Google může údaje zpracovávat i mimo EU na základě standardních smluvních doložek.</li>
+          <li><strong>Jak dlouho:</strong> když spolupráce nevznikne, zprávu smažu nejpozději do 12 měsíců. Když vznikne, uchovám ji po dobu spolupráce a lhůt, které ukládají předpisy.</li>
+          <li><strong>Vaše práva:</strong> přístup, oprava, výmaz, omezení zpracování, přenositelnost a námitka. Uplatníte je odpovědí na můj e-mail nebo dopisem na adresu výše. Stížnost můžete podat u Úřadu pro ochranu osobních údajů.</li>
+        </ul>
+      </details>
     </section>
   </main>
 
   <footer>
-    <p>Mgr. et Bc. Jakub Krejčí, IČO 03854183, sídlo Krajní 268/3, Prosetice, 415 01 Teplice, e-mail <span class="js-mail" data-u="info" data-d="krejcijakub.cz">info zavináč krejcijakub.cz</span></p>
+    <p>Mgr. et Bc. Jakub Krejčí, IČO 03854183, sídlo Krajní 268/3, Prosetice, 415 01 Teplice</p>
     <p>Poskytované služby nejsou právními službami podle zákona o advokacii.</p>
     <p>Tento web nepoužívá cookies ani analytické nástroje.</p>
   </footer>
@@ -344,16 +360,9 @@ footer p { margin: 0 0 0.35rem; max-width: none; }
 
 <script>
 (function () {
-  var ENDPOINT = '';
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwjisO_guvWUJe3iKS69sjQnGqs4od2X-Z0rdjncjDXCXQoIJS-MR96fO3rT91lkNzy/exec';
   var started = Date.now();
 
-  document.querySelectorAll('.js-mail').forEach(function (el) {
-    var addr = el.getAttribute('data-u') + '@' + el.getAttribute('data-d');
-    var a = document.createElement('a');
-    a.href = 'mailto:' + addr;
-    a.textContent = addr;
-    el.replaceWith(a);
-  });
 
   var form = document.getElementById('form');
   var status = document.getElementById('form-status');
@@ -377,7 +386,7 @@ footer p { margin: 0 0 0.35rem; max-width: none; }
       window.location.href = 'mailto:' + addr +
         '?subject=' + encodeURIComponent('Kontrola webu zdarma: ' + web) +
         '&body=' + encodeURIComponent(body);
-      say('Otevírám váš e-mailový program se zprávou. Když se nic neotevře, napište mi prosím na ' + addr + '.');
+      say('Otevírám váš e-mailový program se zprávou.');
       return;
     }
 
@@ -397,7 +406,7 @@ footer p { margin: 0 0 0.35rem; max-width: none; }
         say('Děkuji, zpráva je odeslaná. Ozvu se vám e-mailem.');
       })
       .catch(function () {
-        say('Odeslání se nepovedlo. Napište mi prosím přímo e-mailem, adresu najdete níže.', true);
+        say('Odeslání se nepovedlo. Zkuste to prosím za chvíli znovu.', true);
       })
       .then(function () { button.disabled = false; });
   });
